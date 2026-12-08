@@ -46,8 +46,22 @@ jobs:
             exit 1
           fi
 
-      - name: Instalar Trivy
-        uses: aquasecurity/setup-trivy@v0.2.4
+      - name: Verificar seguranca dos arquivos
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+      - name: Verificar imagem Docker
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: hotel-booking-a3
+          severity: HIGH,CRITICAL
+          exit-code: '1'
 
       - name: Verificar seguranca dos arquivos
         run: |
