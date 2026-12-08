@@ -1,0 +1,90 @@
+# Sobreposição (override) do docker-compose.yml que adiciona a stack de observabilidade.
+# O docker-compose.yml original NÃO muda: o CD e a simulação de rollback continuam
+# subindo só app + banco, sem custo extra.
+#
+# Subir tudo (app + banco + Prometheus + Loki + Alloy + Grafana):
+#   docker compose -f docker-compose.yml -f docker-compose.observability.yml up --build -d
+#
+# Acessos:
+#   App / Swagger ..... http://localhost:8000  |  /docs
+#   Métricas brutas ... http://localhost:8000/metrics
+#   Prometheus ........ http://localhost:9090
+#   Grafana ........... http://localhost:3000  (admin / GRAFANA_ADMIN_PASSWORD do .env)
+
+services:
+  app:
+    environment:
+      ENABLE_CHAOS: ${ENABLE_CHAOS:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    labels:
+      logging: "alloy"                    # o Alloy só coleta logs de containers com este label
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: hotel-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+    networks:
+      - backend
+
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: hotel-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki_data:/loki
+    networks:
+      - backend
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: hotel-alloy
+    restart: unless-stopped
+    user: root                            # necessário para ler o docker.sock
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    networks:
+      - backend
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: hotel-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD no .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+    networks:
+      - backend
+
+volumes:
+  prometheus_data:
+  loki_data:
+  grafana_data:

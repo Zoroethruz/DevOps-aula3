@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import models, schemas, crud
 from app.database import engine, get_db, Base
+from app.observability import setup_observability
 
 # Cria as tabelas
 Base.metadata.create_all(bind=engine)
@@ -14,6 +15,8 @@ app = FastAPI(
     description="API REST para reserva de quartos de hotel",
     version="1.0.0",
 )
+
+setup_observability(app)
 
 
 @app.get("/health", tags=["health"])

@@ -1,5 +1,8 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-sqlalchemy==2.0.35
-pydantic[email]==2.9.2
-python-multipart==0.0.9
+fastapi==0.165.2
+starlette==1.10.0
+uvicorn[standard]==0.56.0
+sqlalchemy==2.0.59
+pydantic[email]==2.14.4
+python-multipart==0.0.34
+psycopg2-binary==2.9.13
+prometheus-client==0.26.0

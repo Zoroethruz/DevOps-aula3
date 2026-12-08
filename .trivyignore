@@ -1,0 +1,3 @@
+# Use SOMENTE para falsos positivos ou riscos aceitos e documentados no README (seção de riscos).
+# Formato: um ID de CVE por linha, com comentário justificando.
+# CVE-0000-00000   # exemplo: sem correção disponível, não explorável neste contexto
