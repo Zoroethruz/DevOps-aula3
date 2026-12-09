@@ -58,7 +58,7 @@ jobs:
       - name: Criar imagem Docker
         run: |
           docker build --no-cache -t hotel-booking-a3:latest .
-          docker run --rm hotel-booking-a3:latest python -m pip show setuptools
+          docker run --rm hotel-booking-a3:latest python -c "import app.main"
 
       - name: Verificar imagem Docker
         uses: aquasecurity/trivy-action@v0.36.0
