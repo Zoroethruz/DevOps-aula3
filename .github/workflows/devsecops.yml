@@ -102,12 +102,20 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Deploy simulado
+        env:
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
         run: |
           export IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}
           docker compose pull
           docker compose up -d --no-build
           for i in $(seq 1 15); do
             curl -fs http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
             sleep 2
           done
           docker compose logs
