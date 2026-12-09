@@ -55,6 +55,9 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
+      - name: Criar imagem Docker
+        run: docker build -t hotel-booking-a3:latest .
+
       - name: Verificar imagem Docker
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -62,17 +65,3 @@ jobs:
           image-ref: hotel-booking-a3:latest
           severity: HIGH,CRITICAL
           exit-code: '1'
-
-      - name: Verificar seguranca dos arquivos
-        run: |
-          trivy fs --scanners vuln,secret,misconfig \
-            --severity HIGH,CRITICAL \
-            --exit-code 1 .
-
-      - name: Criar imagem Docker
-        run: docker build -t hotel-booking-a3:latest .
-
-      - name: Verificar imagem Docker
-        run: |
-          trivy image --severity HIGH,CRITICAL \
-            --exit-code 1 hotel-booking-a3
