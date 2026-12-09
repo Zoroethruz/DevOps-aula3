@@ -5,6 +5,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Atualiza pacotes do sistema
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Dependências primeiro (aproveita o cache de camadas)
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip \
