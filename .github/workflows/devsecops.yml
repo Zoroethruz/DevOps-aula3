@@ -59,7 +59,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
-          image-ref: hotel-booking-a3
+          image-ref: hotel-booking-a3:latest
           severity: HIGH,CRITICAL
           exit-code: '1'
 
