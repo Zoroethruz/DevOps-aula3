@@ -116,7 +116,3 @@ jobs:
           done
           docker compose logs
           exit 1
-            sleep 2
-          done
-          docker compose logs
-          exit 1
