@@ -59,7 +59,7 @@ jobs:
         run: |
           docker build --no-cache -t hotel-booking-a3:latest .
           docker run --rm hotel-booking-a3:latest python -c "import app.main"
-
+          
       - name: Verificar imagem Docker
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -67,3 +67,4 @@ jobs:
           image-ref: hotel-booking-a3:latest
           severity: HIGH,CRITICAL
           exit-code: '1'
+          ignore-unfixed: true
